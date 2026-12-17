@@ -1,5 +1,7 @@
 # dsh-media-input
 
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
+
 为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的自定义 OpenAI（`openai-completions`、`openai-responses`）与 Gemini（`google-generative-ai`）模型供应商提供音视频文件读取能力，并在模型配置的**输入类型**中提供按模型开关。
 
 ## 安装与使用
@@ -52,5 +54,3 @@ pnpm test
 ```
 
 > 适配 **DSH `^0.3.0-rc.3`**。
-
-[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
