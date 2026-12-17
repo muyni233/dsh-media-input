@@ -26,7 +26,7 @@ github:muyni233/dsh-media-input
 
 | 协议 (`api`) | 请求体内联映射 |
 | --- | --- |
-| `google-generative-ai` | `{ inlineData: { mimeType, data } }`（Gemini 3+ 放入 `functionResponse.parts`，旧版放入后续 `user` 轮次） |
+| `google-generative-ai` | `user` 与 `functionResponse.parts` 中注入 `{ inlineData: { mimeType, data } }`（仅适配 Gemini 3+ 格式） |
 | `openai-responses` | `user` 与 `function_call_output` 中注入 `input_audio` / `input_video` Data URL |
 | `openai-completions` | 注入 `input_audio` / `video_url`，工具读取媒体放入后续 `user` 消息 |
 

@@ -9,16 +9,6 @@ import {
   unavailableMediaText,
 } from './media.js';
 
-function getGeminiMajorVersion(modelId) {
-  const match = String(modelId ?? '').toLowerCase().match(/gemini(?:-live)?-(\d+)/);
-  return match ? Number.parseInt(match[1], 10) : undefined;
-}
-
-function supportsMultimodalFunctionResponse(modelId) {
-  const major = getGeminiMajorVersion(modelId);
-  return major === undefined ? true : major >= 3;
-}
-
 function detectProtocol(url, target, body, api) {
   if (!target || !body || typeof body !== 'object') return undefined;
   if (url.origin !== target.origin) return undefined;
@@ -120,19 +110,16 @@ function transformTextWithMedia(text, protocol, call) {
 }
 
 function rewriteGeminiBody(body, call) {
-  const multimodalToolResult = supportsMultimodalFunctionResponse(call.model);
   let changed = false;
   const nextContents = [];
 
-  for (let i = 0; i < body.contents.length; i += 1) {
-    const content = body.contents[i];
+  for (const content of body.contents) {
     if (!content || content.role !== 'user' || !Array.isArray(content.parts)) {
       nextContents.push(content);
       continue;
     }
     let partsChanged = false;
     const nextParts = [];
-    const deferredToolMedia = [];
 
     for (const part of content.parts) {
       if (part && typeof part.text === 'string') {
@@ -160,11 +147,7 @@ function rewriteGeminiBody(body, call) {
               response: { ...fr.response, [key]: res.text },
             };
             if (res.mediaParts.length > 0) {
-              if (multimodalToolResult) {
-                nextFr.parts = [...(Array.isArray(fr.parts) ? fr.parts : []), ...res.mediaParts];
-              } else {
-                deferredToolMedia.push(...res.mediaParts);
-              }
+              nextFr.parts = [...(Array.isArray(fr.parts) ? fr.parts : []), ...res.mediaParts];
             }
             nextParts.push({ ...part, functionResponse: nextFr });
             continue;
@@ -179,21 +162,6 @@ function rewriteGeminiBody(body, call) {
       nextContents.push({ ...content, parts: nextParts });
     } else {
       nextContents.push(content);
-    }
-
-    if (deferredToolMedia.length > 0) {
-      changed = true;
-      const upcoming = body.contents[i + 1];
-      if (upcoming?.role === 'user' && Array.isArray(upcoming.parts)
-        && upcoming.parts[0]?.text === 'Tool result image:') {
-        nextContents.push({ ...upcoming, parts: [...upcoming.parts, ...deferredToolMedia] });
-        i += 1;
-      } else {
-        nextContents.push({
-          role: 'user',
-          parts: [{ text: 'Tool result media:' }, ...deferredToolMedia],
-        });
-      }
     }
   }
 
@@ -660,7 +628,6 @@ export function createTransport({ resolveCapability, readConfig, getAttachments,
 
       const call = {
         provider: options.provider,
-        model: options.model,
         api: cap.api,
         target: undefined,
         occurrences: plan.occurrences,

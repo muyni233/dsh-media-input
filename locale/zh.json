@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "音视频输入",
-    "description": "在「设置 > 模型」的自定义 OpenAI / Gemini 协议模型选项的「输入类型」中增加「音频」和「视频」开关，注册与 read_image 行为一致的 read_audio 和 read_video 工具，并在对应开关启用时将音视频附件随请求发送给模型。每个模型默认关闭；关闭开关后向自定义 OpenAI / Gemini 模型发起的后续请求会自动省略历史读取的音视频数据。仅作用于使用 OpenAI Chat Completions、OpenAI Responses 或 Gemini API 协议的自定义供应商（默认单文件上限 20 MiB、单次请求编码后上限 48 MiB）。"
+    "description": "在「设置 > 模型」的自定义 OpenAI / Gemini 协议模型选项的「输入类型」中增加「音频」和「视频」开关，注册与 read_image 行为一致的 read_audio 和 read_video 工具，并在对应开关启用时将音视频附件随请求发送给模型。每个模型默认关闭；关闭开关后向自定义 OpenAI / Gemini 模型发起的后续请求会自动省略历史读取的音视频数据。仅作用于使用 OpenAI Chat Completions、OpenAI Responses 或 Gemini API（Gemini 3+）协议的自定义供应商（默认单文件上限 20 MiB、单次请求编码后上限 48 MiB）。"
   }
 }

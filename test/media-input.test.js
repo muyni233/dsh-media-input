@@ -326,29 +326,32 @@ describe('transport.js protocol injection, budget offloading, and fetch intercep
     ]);
   });
 
-  it('places tool media in follow-up user turn on Gemini < 3', () => {
+  it('always injects tool media into Gemini 3+ functionResponse.parts regardless of model id and preserves existing parts', () => {
     const messages = [{
       role: 'tool',
       toolCallId: 'c1',
       content: mediaReadContent({ path: '/work/clip.mp3', media: { kind: 'audio', ...refAudio, mediaType: 'audio/mpeg' } }),
     }];
     const call = buildCall(messages, { eligible: true, api: 'google-generative-ai', audio: true, video: false }, undefined, 'gemini-2.5-pro');
+    const existingPart = { inlineData: { mimeType: 'image/png', data: 'SU1H' } };
     const body = {
       contents: [{
         role: 'user',
-        parts: [{ functionResponse: { name: 'read_audio', response: { output: `${audioHandle}` } } }],
+        parts: [{
+          functionResponse: {
+            name: 'read_audio',
+            response: { output: `${audioHandle}` },
+            parts: [existingPart],
+          },
+        }],
       }],
     };
     const next = injectMediaIntoBody('google-generative-ai', body, call);
-    assert.equal(next.contents.length, 2);
-    assert.equal(next.contents[0].parts[0].functionResponse.parts, undefined);
-    assert.deepEqual(next.contents[1], {
-      role: 'user',
-      parts: [
-        { text: 'Tool result media:' },
-        { inlineData: { mimeType: 'audio/mpeg', data: 'QVVESU8=' } },
-      ],
-    });
+    assert.equal(next.contents.length, 1);
+    assert.deepEqual(next.contents[0].parts[0].functionResponse.parts, [
+      existingPart,
+      { inlineData: { mimeType: 'audio/mpeg', data: 'QVVESU8=' } },
+    ]);
   });
 
   it('injects input_audio and input_video for OpenAI Responses API', () => {

@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Audio and video input",
-    "description": "Adds Audio and Video toggles to Input types for custom OpenAI and Gemini models in Settings > Models, registers read_audio and read_video tools mirroring read_image, and sends enabled audio/video attachments inline to those models. Disabled by default per model; turning off a modality omits earlier read_audio/read_video attachments on subsequent requests to custom OpenAI/Gemini models. Applies only to custom providers using OpenAI Chat Completions, OpenAI Responses, or Gemini API protocols (default caps: 20 MiB per file, 48 MiB encoded base64 per request)."
+    "description": "Adds Audio and Video toggles to Input types for custom OpenAI and Gemini models in Settings > Models, registers read_audio and read_video tools mirroring read_image, and sends enabled audio/video attachments inline to those models. Disabled by default per model; turning off a modality omits earlier read_audio/read_video attachments on subsequent requests to custom OpenAI/Gemini models. Applies only to custom providers using OpenAI Chat Completions, OpenAI Responses, or Gemini API (Gemini 3+) protocols (default caps: 20 MiB per file, 48 MiB encoded base64 per request)."
   }
 }
