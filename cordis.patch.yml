@@ -1,0 +1,4 @@
+- insert:
+    - id: media-input
+      name: dsh-media-input
+      config: {}

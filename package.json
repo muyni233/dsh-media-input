@@ -1,0 +1,51 @@
+{
+  "name": "dsh-media-input",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Enable audio and video file reading for custom OpenAI and Gemini model providers, with per-model Audio/Video toggles in Settings -> Models.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/muyni233/dsh-media-input.git"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "media.js",
+    "tools.js",
+    "transport.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node --check index.js && node --check media.js && node --check tools.js && node --check transport.js && node --check client.js"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "~3.20.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings-models",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}
