@@ -1,56 +1,53 @@
-# dsh-media-input
+# ![](icon.svg) dsh-media-input
 
 [![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
 
-为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的自定义 OpenAI（`openai-completions`、`openai-responses`）与 Gemini（`google-generative-ai`）模型供应商提供音视频文件读取能力，并在模型配置的**输入类型**中提供按模型开关。
+为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的自定义 OpenAI 与 Gemini 模型提供**音视频文件读取工具与内联输入能力**，并在模型配置的**输入类型**中提供按模型开关。
+
+`DSH ^0.3.0-rc.3` · `按模型控制` · `OpenAI & Gemini` · `默认关闭`
 
 ## 安装与使用
 
-在 **插件 → 添加插件** 中输入：
+在 **插件 → 添加插件** 中输入（或选择本地目录安装）：
 
 ```text
 github:muyni233/dsh-media-input
 ```
 
-也可直接选择本插件的本地目录安装。
+1. 启用插件后，打开 **设置 → 模型**，新建或编辑使用 OpenAI / Gemini 协议的自定义供应商。
+2. 展开目标模型，在 **输入类型** 中勾选 **音频** 或 **视频**，点击 **应用 / 创建** 保存（**取消** 丢弃草稿）。
 
-1. 安装并启用插件。
-2. 打开 **设置 → 模型**，新建或编辑使用 OpenAI / Gemini 协议的自定义供应商。
-3. 展开需要启用的模型，在 **输入类型** 中勾选 **音频** 或 **视频**，点击原生 **应用 / 创建** 保存（**取消**会丢弃草稿）。
+## 功能说明
 
-每个模型默认全部关闭，不影响非自定义供应商或 Anthropic / 官方 DeepSeek 等其他协议。
+- **读取工具与直传**：注册与 `read_image` 一致的 `read_audio`、`read_video`（校验模态开关、扩展名与文件魔数，存入内容寻址附件库，兼容原生与 PTC `run_code` 模式）；输入框直接上传的音视频在开启对应开关时也会内联发送。
+- **支持格式**：
+  - **音频 (`read_audio`)**：`.mp3`、`.wav`、`.m4a`、`.ogg` / `.oga`、`.opus`、`.flac`、`.aac`、`.weba` / `.webm`、`.aif` / `.aiff`
+  - **视频 (`read_video`)**：`.mp4` / `.m4v`、`.webm`、`.mov`、`.mpeg` / `.mpg`、`.avi`、`.flv`、`.3gp` / `.3gpp`、`.wmv`、`.mkv`
 
-## 功能与行为
+| 协议 (`api`) | 请求体内联映射 |
+| --- | --- |
+| `google-generative-ai` | `{ inlineData: { mimeType, data } }`（Gemini 3+ 放入 `functionResponse.parts`，旧版放入后续 `user` 轮次） |
+| `openai-responses` | `user` 与 `function_call_output` 中注入 `input_audio` / `input_video` Data URL |
+| `openai-completions` | 注入 `input_audio` / `video_url`，工具读取媒体放入后续 `user` 消息 |
 
-- **原生一致的读取工具**：在附件服务可用时注册 `read_audio` 与 `read_video`，行为对齐原生 `read_image`：
-  - 读盘前先校验格式与当前模型的音视频开关；支持后缀校验、无后缀文件魔数嗅探及容器签名校验。
-  - 原始字节存入 DSH 内容寻址附件库，工具返回原生 `[TextBlock, FileBlock]`，不引入自定义会话块类型，支持会话回放、分叉与卸载降级。
-  - 同时兼容原生模式与 PTC（`run_code`）模式。
-- **输入框音视频附件**：通过输入框直接上传的音视频文件，在当前自定义 OpenAI / Gemini 模型开启对应开关且体积未超限时同样会随请求内联发送。
-- **协议映射**：
-  - **Gemini API (`google-generative-ai`)**：`{ inlineData: { mimeType, data } }`（Gemini 3+ 放入 `functionResponse.parts`，Gemini < 3 放入紧随其后的 `user` 轮次）。
-  - **OpenAI Responses (`openai-responses`)**：在 `user` 与 `function_call_output` 中注入 `{ type: "input_audio", audio_url: "data:..." }` 与 `{ type: "input_video", video_url: "data:..." }`。
-  - **OpenAI Chat Completions (`openai-completions`)**：注入 `{ type: "input_audio", input_audio: { data, format } }` 与 `{ type: "video_url", video_url: { url: "data:..." } }`，工具结果媒体放入紧随其后的 `user` 消息（与 `pi-ai` 的工具图片处理保持一致）。
-- **预算与开关降级**：
-  - 单次请求超出编码后总上限时，按“由新到旧”优先保留最新媒体；较早的工具读取结果降级为文本占位符，较早的输入框上传附件保留原始磁盘路径句柄。
-  - 关闭某模型对应开关后，向自定义 OpenAI / Gemini 模型发起的后续请求会自动省略历史 `read_audio` / `read_video` 附件。
-- **界面共存**：通过 `settings.models.footer` 挂接并仅向自定义 OpenAI / Gemini 模型的输入类型注入复选框，不占用 `settings.models.provider-card`，可与 `dsh-codex-ua`、`dsh-azure-compat` 共存。
+## 配置与边界
 
-## 配置
+Profile 配置命名空间：`media-input`
 
-保存在当前 profile 的 `cordis.patch.yml` 中 `media-input` 条目下（通常由「设置 → 模型」的复选框自动维护）：
+| 配置键 | 默认值 | 说明 |
+| --- | --- | --- |
+| `providers` | `{}` | 按自定义供应商与模型保存的 `{ audio, video }` 开关 |
+| `maxAudioBytes` | `20971520`（20 MiB） | 单个音频文件原始字节上限 |
+| `maxVideoBytes` | `20971520`（20 MiB） | 单个视频文件原始字节上限 |
+| `maxRequestMediaBytes` | `50331648`（48 MiB） | 单次请求内联媒体 Base64 编码后总字节上限（约 36 MiB 原始字节） |
 
-- `providers`：`{ [providerId]: { [modelId]: { audio: boolean, video: boolean } } }`（默认 `{}`）
-- `maxAudioBytes`：单个音频文件字节上限（默认 `20971520`，20 MiB）
-- `maxVideoBytes`：单个视频文件字节上限（默认 `20971520`，20 MiB）
-- `maxRequestMediaBytes`：单次请求内联媒体 Base64 编码后总字节上限（默认 `50331648`，48 MiB ≈ 36 MiB 原始字节）
+- **作用范围**：仅作用于自定义供应商的 `openai-completions`、`openai-responses`、`google-generative-ai` 协议，不影响内置供应商或其他协议。
+- **预算与开关降级**：单次请求超限时按“由新到旧”优先保留最新媒体，较早项自动降级为文本占位或路径句柄；关闭开关后后续请求自动省略历史音视频数据。
 
-## 开发与验证
+## 开发
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm run check
 pnpm test
 ```
-
-> 适配 **DSH `^0.3.0-rc.3`**。
